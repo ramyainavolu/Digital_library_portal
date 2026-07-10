@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Digital Library{% endblock %}
+{% block content %}
+
+<section class="hero-card fade-in-up">
+  <div class="hero-bg-anim"></div>
+  <div class="hero-content">
+    <h1>📚 Welcome to Digital Library</h1>
+    <p>Discover, Borrow, Read and Learn from Thousands of Books.</p>
+    <div class="hero-actions">
+      <a href="{% url 'books' %}" class="btn btn-gradient"><i class="bi bi-journal-bookmark me-2"></i>Explore Books</a>
+      <a href="{% url 'add_book' %}" class="btn btn-outline-light-custom"><i class="bi bi-plus-circle me-2"></i>Add New Book</a>
+    </div>
+  </div>
+  <div class="hero-illustration"><i class="bi bi-book-half"></i></div>
+</section>
+
+<div class="row g-4 mt-1">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-blue fade-in-up">
+      <div class="stat-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
+      <div class="stat-count">{{ total_books }}</div>
+      <div class="stat-label">Total Books</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-orange fade-in-up">
+      <div class="stat-icon"><i class="bi bi-box-arrow-right"></i></div>
+      <div class="stat-count">{{ issued_books }}</div>
+      <div class="stat-label">Issued Books</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-green fade-in-up">
+      <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="stat-count">{{ returned_books }}</div>
+      <div class="stat-label">Returned Books</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-purple fade-in-up">
+      <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-count">{{ total_members }}</div>
+      <div class="stat-label">Total Members</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-block fade-in-up">
+  <div class="section-header">
+    <h4><i class="bi bi-heart-fill text-danger me-2"></i>Favourite Books</h4>
+    <a href="{% url 'favourites' %}" class="btn btn-sm btn-outline-primary-custom">View All</a>
+  </div>
+  {% if fav_books %}
+  <div class="row g-3">
+    {% for fav in fav_books %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="book-card">
+        <div class="book-cover-wrap">
+          <img src="{{ fav.book.cover_image_url|default:'https://via.placeholder.com/300x400?text=No+Cover' }}" alt="{{ fav.book.title }}">
+          {% if fav.book.is_available %}
+            <span class="badge availability-badge bg-success">Available</span>
+          {% else %}
+            <span class="badge availability-badge bg-danger">Issued Out</span>
+          {% endif %}
+        </div>
+        <div class="book-card-body">
+          <span class="badge genre-badge">{{ fav.book.genre }}</span>
+          <h6 class="book-title" title="{{ fav.book.title }}">{{ fav.book.title }}</h6>
+          <p class="book-author"><i class="bi bi-person"></i> {{ fav.book.author.name }}</p>
+        </div>
+        <div class="book-card-footer">
+          <a href="{% url 'book_detail' fav.book.pk %}" class="btn btn-sm btn-outline-primary-custom">View</a>
+          <a href="{% url 'issue_book' %}" class="btn btn-sm btn-gradient-sm">Issue</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-heart text-danger"></i>
+    <p>No favourites yet. Browse books and click ❤️ to save them here.</p>
+    <a href="{% url 'books' %}" class="btn btn-gradient">Browse Books</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="section-block fade-in-up">
+  <div class="section-header">
+    <h4><i class="bi bi-stars me-2"></i>Featured Books</h4>
+  </div>
+
+  {% if featured_books %}
+  <div id="featuredCarousel" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner featured-carousel-inner">
+      {% for book in featured_books %}
+      <div class="carousel-item {% if forloop.first %}active{% endif %}">
+        <div class="featured-card mx-auto">
+          <img src="{{ book.cover_image_url|default:'https://via.placeholder.com/300x400?text=No+Cover' }}" alt="{{ book.title }}">
+          <div class="featured-card-body">
+            <h6>{{ book.title }}</h6>
+            <p>{{ book.author.name }} &middot; {{ book.genre }}</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#featuredCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#featuredCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+  {% else %}
+  <p class="text-muted">No books yet — add your first book to see it featured here.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

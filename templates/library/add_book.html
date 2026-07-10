@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit Book{% else %}Add Book{% endif %} - Digital Library{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h3>{% if editing %}Edit Book{% else %}Add New Book{% endif %}</h3>
+    <p class="text-muted mb-0">{% if editing %}Update the details for "{{ book.title }}"{% else %}Add a new title to the library catalog{% endif %}</p>
+  </div>
+</div>
+
+<div class="form-panel fade-in-up">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Book Title</label>
+        {{ form.title }}
+        {% if form.title.errors %}<div class="field-error">{{ form.title.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Author</label>
+        {{ form.author_name }}
+        {% if form.author_name.errors %}<div class="field-error">{{ form.author_name.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-12">
+        <label class="form-label">Author Biography</label>
+        {{ form.author_biography }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">ISBN</label>
+        {{ form.isbn }}
+        {% if form.isbn.errors %}<div class="field-error">{{ form.isbn.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Genre</label>
+        {{ form.genre }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Cover Image URL</label>
+        {{ form.cover_image_url }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Total Copies</label>
+        {{ form.total_copies }}
+        {% if form.total_copies.errors %}<div class="field-error">{{ form.total_copies.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Available Copies</label>
+        {{ form.available_copies }}
+        {% if form.available_copies.errors %}<div class="field-error">{{ form.available_copies.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-gradient"><i class="bi bi-check-circle me-2"></i>{% if editing %}Save Changes{% else %}Add Book{% endif %}</button>
+      {% if not editing %}
+      <button type="reset" class="btn btn-outline-secondary-custom">Reset</button>
+      {% endif %}
+      <a href="{% url 'books' %}" class="btn btn-link-cancel">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

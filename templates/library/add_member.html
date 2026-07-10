@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit Member{% else %}Add Member{% endif %} - Digital Library{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h3>{% if editing %}Edit Member{% else %}Add New Member{% endif %}</h3>
+  </div>
+</div>
+
+<div class="form-panel form-panel-narrow fade-in-up">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Member Name</label>
+        {{ form.name }}
+        {% if form.name.errors %}<div class="field-error">{{ form.name.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Member ID</label>
+        {{ form.member_id }}
+        {% if form.member_id.errors %}<div class="field-error">{{ form.member_id.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div class="field-error">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Phone Number</label>
+        {{ form.phone_number }}
+        {% if form.phone_number.errors %}<div class="field-error">{{ form.phone_number.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-gradient"><i class="bi bi-check-circle me-2"></i>{% if editing %}Save Changes{% else %}Add Member{% endif %}</button>
+      {% if not editing %}
+      <button type="reset" class="btn btn-outline-secondary-custom">Clear</button>
+      {% endif %}
+      <a href="{% url 'members' %}" class="btn btn-link-cancel">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

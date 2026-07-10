@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} - Digital Library{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <a href="{% url 'books' %}" class="back-link"><i class="bi bi-arrow-left"></i> Back to Catalog</a>
+</div>
+
+<div class="detail-panel fade-in-up">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <img src="{{ book.cover_image_url|default:'https://via.placeholder.com/300x400?text=No+Cover' }}" class="detail-cover" alt="{{ book.title }}">
+
+    </div>
+    <div class="col-md-8">
+      <span class="badge genre-badge mb-2">{{ book.genre }}</span>
+      {% if book.is_available %}
+        <span class="badge bg-success mb-2">Available</span>
+      {% else %}
+        <span class="badge bg-danger mb-2">Issued Out</span>
+      {% endif %}
+      <h2>{{ book.title }}</h2>
+      <p class="detail-author"><i class="bi bi-person"></i> {{ book.author.name }}</p>
+      <p class="detail-bio">{{ book.author_biography|default:"No biography available." }}</p>
+
+      <div class="detail-meta-grid">
+        <div>
+          <span class="meta-label">ISBN</span>
+          <span class="meta-value">{{ book.isbn }}</span>
+        </div>
+        <div>
+          <span class="meta-label">Total Copies</span>
+          <span class="meta-value">{{ book.total_copies }}</span>
+        </div>
+        <div>
+          <span class="meta-label">Available Copies</span>
+          <span class="meta-value">{{ book.available_copies }}</span>
+        </div>
+        <div>
+          <span class="meta-label">Added</span>
+          <span class="meta-value">{{ book.added_date|date:"M d, Y" }}</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{% url 'issue_book' %}" class="btn btn-gradient"><i class="bi bi-box-arrow-in-right me-2"></i>Issue Book</a>
+        <a href="{% url 'edit_book' book.pk %}" class="btn btn-outline-primary-custom"><i class="bi bi-pencil me-2"></i>Edit</a>
+        <form action="{% url 'delete_book' book.pk %}" method="post" class="d-inline" onsubmit="return confirm('Delete this book?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger-custom"><i class="bi bi-trash me-2"></i>Delete</button>
+        </form>
+        <form action="{% url 'toggle_favourite' book.pk %}" method="post" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="btn fav-btn {% if is_fav %}fav-active{% endif %}">
+            <i class="bi bi-heart{% if is_fav %}-fill{% endif %} me-2"></i>{% if is_fav %}Saved{% else %}Save to Favourites{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

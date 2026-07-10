@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Books - Digital Library{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h3>Book Catalog</h3>
+    <p class="text-muted mb-0">{{ books.count }} books in the library</p>
+  </div>
+  <a href="{% url 'add_book' %}" class="btn btn-gradient"><i class="bi bi-plus-circle me-2"></i>Add Book</a>
+</div>
+
+<div class="filter-panel fade-in-up">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label">Search</label>
+      <div class="search-box-input">
+        <i class="bi bi-search"></i>
+        <input type="text" id="bookSearch" class="form-control" placeholder="Title, author, or ISBN...">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Genre</label>
+      <select id="genreFilter" class="form-select">
+        <option value="">All Genres</option>
+        {% for value, label in genres %}
+          <option value="{{ label }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Availability</label>
+      <select id="availabilityFilter" class="form-select">
+        <option value="">All</option>
+        <option value="available">Available</option>
+        <option value="unavailable">Issued Out</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Sort</label>
+      <select id="sortFilter" class="form-select">
+        <option value="recent">Recently Added</option>
+        <option value="az">A-Z</option>
+        <option value="za">Z-A</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1" id="bookGrid">
+  {% for book in books %}
+  <div class="col-sm-6 col-lg-4 col-xl-3 book-card-col"
+       data-title="{{ book.title|lower }}"
+       data-author="{{ book.author.name|lower }}"
+       data-isbn="{{ book.isbn|lower }}"
+       data-genre="{{ book.genre }}"
+       data-available="{{ book.available_copies }}"
+       data-added="{{ book.added_date|date:'U' }}">
+    <div class="book-card">
+      <div class="book-cover-wrap">
+        <img src="{{ book.cover_image_url|default:'https://via.placeholder.com/300x400?text=No+Cover' }}" alt="{{ book.title }}">
+        {% if book.is_available %}
+          <span class="badge availability-badge bg-success">Available</span>
+        {% else %}
+          <span class="badge availability-badge bg-danger">Issued Out</span>
+        {% endif %}
+      </div>
+      <div class="book-card-body">
+        <span class="badge genre-badge">{{ book.genre }}</span>
+        <h6 class="book-title" title="{{ book.title }}">{{ book.title }}</h6>
+        <p class="book-author"><i class="bi bi-person"></i> {{ book.author.name }}</p>
+        <p class="book-bio">{{ book.author_biography|truncatechars:70 }}</p>
+        <p class="book-isbn">ISBN: {{ book.isbn }}</p>
+        <p class="book-copies">{{ book.available_copies }} of {{ book.total_copies }} copies available</p>
+      </div>
+      <div class="book-card-footer">
+        <a href="{% url 'book_detail' book.pk %}" class="btn btn-sm btn-outline-primary-custom">View</a>
+        <a href="{% url 'issue_book' %}" class="btn btn-sm btn-gradient-sm">Issue</a>
+        <a href="{% url 'edit_book' book.pk %}" class="btn btn-sm btn-icon-only" title="Edit"><i class="bi bi-pencil"></i></a>
+        <form action="{% url 'delete_book' book.pk %}" method="post" class="d-inline" onsubmit="return confirm('Delete this book?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-icon-only text-danger" title="Delete"><i class="bi bi-trash"></i></button>
+        </form>
+        <form action="{% url 'toggle_favourite' book.pk %}" method="post" class="d-inline ms-auto">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="btn btn-sm btn-icon-only fav-btn {% if book.pk in fav_ids %}fav-active{% endif %}" title="Favourite">
+            <i class="bi bi-heart{% if book.pk in fav_ids %}-fill{% endif %}"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="empty-state">
+      <i class="bi bi-journal-x"></i>
+      <p>No books in the catalog yet.</p>
+      <a href="{% url 'add_book' %}" class="btn btn-gradient">Add your first book</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div id="noResults" class="empty-state d-none">
+  <i class="bi bi-search"></i>
+  <p>No books match your search.</p>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', initBookFilters);
+</script>
+{% endblock %}

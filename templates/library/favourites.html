@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}My Favourites - Digital Library{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h3><i class="bi bi-heart-fill text-danger me-2"></i>My Favourites</h3>
+    <p class="text-muted mb-0">{{ favs.count }} saved book{{ favs.count|pluralize }}</p>
+  </div>
+</div>
+
+{% if favs %}
+<div class="row g-4">
+  {% for fav in favs %}
+  <div class="col-sm-6 col-lg-4 col-xl-3">
+    <div class="book-card">
+      <div class="book-cover-wrap">
+        <img src="{{ fav.book.cover_image_url|default:'https://via.placeholder.com/300x400?text=No+Cover' }}" alt="{{ fav.book.title }}">
+        {% if fav.book.is_available %}
+          <span class="badge availability-badge bg-success">Available</span>
+        {% else %}
+          <span class="badge availability-badge bg-danger">Issued Out</span>
+        {% endif %}
+      </div>
+      <div class="book-card-body">
+        <span class="badge genre-badge">{{ fav.book.genre }}</span>
+        <h6 class="book-title" title="{{ fav.book.title }}">{{ fav.book.title }}</h6>
+        <p class="book-author"><i class="bi bi-person"></i> {{ fav.book.author.name }}</p>
+        <p class="book-isbn">ISBN: {{ fav.book.isbn }}</p>
+      </div>
+      <div class="book-card-footer">
+        <a href="{% url 'book_detail' fav.book.pk %}" class="btn btn-sm btn-outline-primary-custom">View</a>
+        <a href="{% url 'issue_book' %}" class="btn btn-sm btn-gradient-sm">Issue</a>
+        <form action="{% url 'toggle_favourite' fav.book.pk %}" method="post" class="d-inline ms-auto">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'favourites' %}">
+          <button type="submit" class="btn btn-sm btn-icon-only fav-btn fav-active" title="Remove from Favourites">
+            <i class="bi bi-heart-fill"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-heart text-danger"></i>
+  <p>No favourites yet. Click the ❤️ on any book to save it here.</p>
+  <a href="{% url 'books' %}" class="btn btn-gradient">Browse Books</a>
+</div>
+{% endif %}
+
+{% endblock %}

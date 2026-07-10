@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Issue Book - Digital Library{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h3>Issue Book</h3>
+    <p class="text-muted mb-0">Select a member and a book to issue. Due date is automatically 14 days from today.</p>
+  </div>
+  <button class="btn btn-gradient" data-bs-toggle="modal" data-bs-target="#issueModal"><i class="bi bi-box-arrow-in-right me-2"></i>New Issue</button>
+</div>
+
+<div class="table-panel fade-in-up">
+  <div class="table-responsive">
+    <table class="table app-table align-middle">
+      <thead>
+        <tr>
+          <th>Book</th>
+          <th>Member</th>
+          <th>Issue Date</th>
+          <th>Due Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in active_issues %}
+        <tr>
+          <td>{{ record.book.title }}</td>
+          <td>{{ record.member.name }}</td>
+          <td>{{ record.issue_date|date:"M d, Y" }}</td>
+          <td>{{ record.due_date|date:"M d, Y" }}</td>
+          <td>
+            {% if record.is_overdue %}
+              <span class="badge bg-danger">Overdue</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Issued</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No books currently issued.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Issue Modal -->
+<div class="modal fade" id="issueModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content app-modal">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-box-arrow-in-right me-2"></i>Issue a Book</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="modal-body">
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2">{{ form.non_field_errors.0 }}</div>
+          {% endif %}
+          <div class="mb-3">
+            <label class="form-label">Member</label>
+            {{ form.member }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Book</label>
+            {{ form.book }}
+          </div>
+          <div class="row">
+            <div class="col-6">
+              <label class="form-label">Issue Date</label>
+              <input type="text" class="form-control" value="{% now 'M d, Y' %}" disabled>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Due Date (auto)</label>
+              <input type="text" id="dueDatePreview" class="form-control" disabled>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary-custom" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-gradient">Issue Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const preview = document.getElementById('dueDatePreview');
+  if (preview) {
+    const due = new Date();
+    due.setDate(due.getDate() + 14);
+    preview.value = due.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' });
+  }
+});
+</script>
+{% endblock %}

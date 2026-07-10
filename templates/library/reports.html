@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Reports - Digital Library{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h3>Reports & Analytics</h3>
+    <p class="text-muted mb-0">A live snapshot of library performance.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-6 col-lg-2-4">
+    <div class="mini-stat-card">
+      <i class="bi bi-journal-bookmark-fill"></i>
+      <div><span>{{ total_books }}</span><small>Total Books</small></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2-4">
+    <div class="mini-stat-card">
+      <i class="bi bi-people-fill"></i>
+      <div><span>{{ total_members }}</span><small>Total Members</small></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2-4">
+    <div class="mini-stat-card">
+      <i class="bi bi-box-arrow-in-right"></i>
+      <div><span>{{ issued_today }}</span><small>Issued Today</small></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2-4">
+    <div class="mini-stat-card">
+      <i class="bi bi-box-arrow-in-left"></i>
+      <div><span>{{ returned_today }}</span><small>Returned Today</small></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2-4">
+    <div class="mini-stat-card mini-stat-danger">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <div><span>{{ overdue_books }}</span><small>Overdue Books</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-6">
+    <div class="chart-panel fade-in-up">
+      <h6><i class="bi bi-bar-chart-fill me-2"></i>Books by Genre</h6>
+      <canvas id="genreChart"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="chart-panel fade-in-up">
+      <h6><i class="bi bi-pie-chart-fill me-2"></i>Issued vs Returned</h6>
+      <canvas id="issueReturnChart"></canvas>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="chart-panel fade-in-up">
+      <h6><i class="bi bi-graph-up me-2"></i>Monthly Book Circulation</h6>
+      <canvas id="monthlyChart"></canvas>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const rootStyles = getComputedStyle(document.documentElement);
+  const primary = rootStyles.getPropertyValue('--royal-blue').trim() || '#2952e3';
+  const accent = rootStyles.getPropertyValue('--sky-blue').trim() || '#4fc3f7';
+
+  new Chart(document.getElementById('genreChart'), {
+    type: 'bar',
+    data: {
+      labels: {{ genre_labels|safe }},
+      datasets: [{
+        label: 'Books',
+        data: {{ genre_data|safe }},
+        backgroundColor: accent,
+        borderRadius: 8,
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+
+  new Chart(document.getElementById('issueReturnChart'), {
+    type: 'pie',
+    data: {
+      labels: ['Issued', 'Returned'],
+      datasets: [{
+        data: [{{ issued_total }}, {{ returned_total }}],
+        backgroundColor: ['#ff9f43', '#28c76f'],
+      }]
+    },
+    options: { responsive: true }
+  });
+
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'line',
+    data: {
+      labels: {{ months|safe }},
+      datasets: [{
+        label: 'Books Circulated',
+        data: {{ monthly_counts|safe }},
+        borderColor: primary,
+        backgroundColor: 'rgba(41, 82, 227, 0.15)',
+        fill: true,
+        tension: 0.35,
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+});
+</script>
+{% endblock %}
